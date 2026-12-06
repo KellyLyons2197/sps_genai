@@ -9,10 +9,7 @@ wheels/
 # Virtual environments
 .venv
 data/
-
-data/
-samples/.DS_Store
-
-
+samples/
+.DS_Store
 *.pt
-monte_cristo.txt.DS_Store
+monte_cristo.txt
