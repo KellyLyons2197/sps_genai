@@ -12,3 +12,7 @@ data/
 
 data/
 samples/.DS_Store
+
+
+*.pt
+monte_cristo.txt.DS_Store
