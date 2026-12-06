@@ -177,3 +177,34 @@ Then open http://127.0.0.1:8000/docs to try the endpoints.
 
 ### Results
 The diffusion model produces blurry but recognizable color and shape patterns after 10 epochs. The energy model's samples are still mostly noise after 5 epochs, even with 1000 Langevin steps. Energy models are much harder to train than diffusion models and need a lot more training to produce clear images.
+
+## Assignment 5: Post-Training a GPT with Reinforcement Learning
+
+**Notebook:** [`Assignment5.ipynb`](Assignment5.ipynb)
+
+Post-trains the word-level GPT from the Module 8/9 class activity (`Practical_GPT.ipynb`, trained on
+*The Count of Monte Cristo*) with reinforcement learning so that every response follows a fixed format:
+
+> starts with **"that is a great question"** and ends with **"let me know if you have any other questions"**
+
+### Approach
+- **Base model:** the class GPT (one Transformer block, 10,000-word vocabulary, 30-word context), pretrained with next-token prediction.
+- **RL setup (Module 11 structure):** an `Environment` with `reset()`/`step()`, a shaped reward, and a `Policy` class with `get_action`, `compute_loss = -(logp * weights).mean()` and `train_one_epoch`.
+- **Reward:** +1 for each format word in the correct position, +5 bonus when the full format is exact.
+- **Algorithm:** REINFORCE with reward-to-go and a per-position baseline, plus a KL penalty to the frozen pretrained model on the free middle words so they stay close to the original text.
+- **Episode shape:** 6-word prompt + 24-word response (5 prefix words, 10 free words, 9 suffix words).
+
+### Results (held-out prompts)
+| Model | Prefix | Suffix | Exact format |
+|---|---|---|---|
+| Base model (greedy) | 0% | 0% | 0% |
+| After RL (sampled) | 84.6% | 100% | 84.6% |
+| After RL (greedy) | 100% | 100% | 100% |
+
+The suffix was learned first (~epoch 200), since it's already a natural English continuation; the reward then
+plateaued at 4/5 prefix words for ~300 epochs before the last prefix word was learned.
+
+### How to run
+Open `Assignment5.ipynb` and run all cells. The first run downloads the novel from Project Gutenberg and
+pretrains the base model (saved as `gpt_monte_cristo.pt`, which later runs load instead of retraining). RL training
+takes ~7 minutes on an Apple-silicon Mac (MPS) and faster on a CUDA GPU.
